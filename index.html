@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sprinter — кроссплатформенное решение: Windows, Android, macOS, Web и API. Чат, клиенты, интеграции." />
+  <title>Sprinter — кроссплатформенная платформа</title>
+  <style>
+    /* ============================================================
+       БАЗОВЫЕ СБРОСЫ И ПЕРЕМЕННЫЕ
+       ============================================================ */
+    :root {
+      --bg-1: #0a0014;
+      --bg-2: #1a0033;
+      --bg-3: #2d0a5e;
+      --bg-4: #4a1a8a;
+      --accent-1: #a855f7;
+      --accent-2: #d946ef;
+      --accent-3: #7c3aed;
+      --accent-4: #c084fc;
+      --text-1: #f5f3ff;
+      --text-2: #c4b5fd;
+      --text-3: #8b7ab8;
+      --glass: rgba(168, 85, 247, 0.08);
+      --glass-border: rgba(168, 85, 247, 0.2);
+      --shadow-glow: 0 0 40px rgba(168, 85, 247, 0.3);
+      --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-main: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--text-1);
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 25%, var(--bg-3) 60%, var(--bg-4) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    /* ============================================================
+       АНИМИРОВАННЫЙ ФОН (без лагов — только CSS)
+       ============================================================ */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.5;
+      will-change: transform;
+      animation: floatOrb 18s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, var(--accent-2), transparent 70%);
+      top: -120px;
+      left: -120px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, var(--accent-3), transparent 70%);
+      top: 40%;
+      right: -100px;
+      animation-delay: -6s;
+    }
+
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, var(--accent-4), transparent 70%);
+      bottom: -80px;
+      left: 30%;
+      animation-delay: -12s;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(40px, -30px) scale(1.08); }
+      66% { transform: translate(-30px, 40px) scale(0.95); }
+    }
+
+    /* ============================================================
+       СЕТКА / КОНТЕЙНЕР
+       ============================================================ */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============================================================
+       ХЕДЕР / НАВИГАЦИЯ
+       ============================================================ */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 16px 0;
+      background: rgba(10, 0, 20, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      transition: var(--transition);
+    }
+
+    header.scrolled {
+      padding: 10px 0;
+      background: rgba(10, 0, 20, 0.85);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-decoration: none;
+      color: var(--text-1);
+      transition: var(--transition);
+    }
+
+    .logo:hover {
+      transform: scale(1.03);
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .logo-text {
+      background: linear-gradient(90deg, var(--text-1), var(--accent-4));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-2);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      transition: var(--transition);
+      border-radius: 2px;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-1);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-cta {
+      padding: 9px 20px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-3), var(--accent-2));
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      transition: var(--transition);
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.35);
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(168, 85, 247, 0.55);
+    }
+
+    /* Мобильное меню */
+    .burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 8px;
+      background: none;
+      border: none;
+    }
+
+    .burger span {
+      width: 24px;
+      height: 2px;
+      background: var(--text-1);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    .burger.active span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .burger.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .burger.active span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* ============================================================
+       ГЕРОЙ-СЕКЦИЯ
+       ============================================================ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 80px;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 780px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-4);
+      margin-bottom: 28px;
+      backdrop-filter: blur(10px);
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 12px var(--accent-2);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 6vw, 72px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent-4) 0%, var(--accent-2) 50%, var(--accent-1) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: gradientShift 4s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% center; }
+      50% { background-position: 100% center; }
+    }
+
+    .hero p {
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--text-2);
+      max-width: 600px;
+      margin-bottom: 36px;
+      animation: fadeUp 0.8s ease 0.2s both;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-3), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 8px 30px rgba(168, 85, 247, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 40px rgba(168, 85, 247, 0.6);
+    }
+
+    .btn-secondary {
+      background: var(--glass);
+      color: var(--text-1);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(168, 85, 247, 0.15);
+      transform: translateY(-3px);
+    }
+
+    /* Статистика */
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      margin-top: 56px;
+      animation: fadeUp 0.8s ease 0.4s both;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-num {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-4), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-top: 4px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       СЕКЦИИ
+       ============================================================ */
+    section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .section-sub {
+      font-size: 17px;
+      color: var(--text-2);
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 56px;
+    }
+
+    /* ============================================================
+       КАРТОЧКИ ПЛАТФОРМ
+       ============================================================ */
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .platform-card {
+      padding: 32px 24px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .platform-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .platform-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-1), var(--accent-2), transparent);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .platform-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 20px 50px rgba(168, 85, 247, 0.25);
+    }
+
+    .platform-card:hover::before {
+      opacity: 1;
+    }
+
+    .platform-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(217, 70, 239, 0.2));
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 18px;
+      transition: var(--transition);
+    }
+
+    .platform-card:hover .platform-icon {
+      transform: scale(1.1) rotate(-4deg);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .platform-card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .platform-card p {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.55;
+    }
+
+    /* ============================================================
+       ВОЗМОЖНОСТИ (ЧАТ, API И Т.Д.)
+       ============================================================ */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      padding: 28px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.06), rgba(217, 70, 239, 0.03));
+      border: 1px solid var(--glass-border);
+      transition: var(--transition);
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .feature-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature-card:hover {
+      border-color: rgba(168, 85, 247, 0.45);
+      transform: translateY(-4px);
+      box-shadow: 0 14px 40px rgba(168, 85, 247, 0.2);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-3), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.3);
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       ДЕМО ЧАТА
+       ============================================================ */
+    .chat-demo {
+      max-width: 640px;
+      margin: 0 auto;
+      border-radius: 20px;
+      background: rgba(10, 0, 20, 0.6);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .chat-demo.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: var(--transition);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(168, 85, 247, 0.05);
+    }
+
+    .chat-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .chat-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .chat-status {
+      font-size: 12px;
+      color: var(--accent-4);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chat-status::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .chat-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 260px;
+    }
+
+    .msg {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      animation: msgIn 0.4s ease both;
+    }
+
+    .msg.in {
+      align-self: flex-start;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.out {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--accent-3), var(--accent-2));
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 10px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(168, 85, 247, 0.06);
+      color: var(--text-1);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .chat-input input:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+    }
+
+    .chat-input button {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-3), var(--accent-2));
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .chat-input button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+    }
+
+    /* ============================================================
+       CTA-СЕКЦИЯ
+       ============================================================ */
+    .cta-section {
+      text-align: center;
+      padding: 80px 24px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.12), rgba(217, 70, 239, 0.08));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at center, rgba(168, 85, 247, 0.15), transparent 60%);
+      animation: rotateGlow 20s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rotateGlow {
+      to { transform: rotate(360deg); }
+    }
+
+    .cta-section h2 {
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 800;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .cta-section p {
+      color: var(--text-2);
+      font-size: 16px;
+      max-width: 520px;
+      margin: 0 auto 32px;
+      position: relative;
+    }
+
+    .cta-section .btn {
+      position: relative;
+    }
+
+    /* ============================================================
+       ФУТЕР
+       ============================================================ */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--glass-border);
+      text-align: center;
+      color: var(--text-3);
+      font-size: 14px;
+    }
+
+    footer a {
+      color: var(--accent-4);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    footer a:hover {
+      color: var(--accent-2);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       АДАПТИВНОСТЬ
+       ============================================================ */
+    @media (max-width: 860px) {
+      .nav-links {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background: rgba(10, 0, 20, 0.97);
+        backdrop-filter: blur(20px);
+        padding: 24px;
+        gap: 20px;
+        border-bottom: 1px solid var(--glass-border);
+        transform: translateY(-120%);
+        transition: var(--transition);
+      }
+
+      .nav-links.open {
+        transform: translateY(0);
+      }
+
+      .burger {
+        display: flex;
+      }
+
+      .nav-cta {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 100px;
+      }
+
+      .hero-stats {
+        gap: 24px;
+      }
+
+      .stat-num {
+        font-size: 26px;
+      }
+
+      section {
+        padding: 70px 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .platforms-grid,
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ============================================================
+       УМЕНЬШЕНИЕ ДВИЖЕНИЯ
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Анимированные фоновые сферы -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Хедер -->
+  <header id="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="#" class="logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">Sprinter</span>
+        </a>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#platforms">Платформы</a></li>
+          <li><a href="#features">Возможности</a></li>
+          <li><a href="#chat">Чат</a></li>
+          <li><a href="#api">API</a></li>
+        </ul>
+
+        <a href="#cta" class="nav-cta">Начать</a>
+
+        <button class="burger" id="burger" aria-label="Меню">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Герой -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          Кроссплатформенное решение 2026
+        </div>
+
+        <h1>
+          Одна платформа —<br />
+          <span class="gradient-text">все устройства</span>
+        </h1>
+
+        <p>
+          Sprinter объединяет Windows, Android, macOS, веб-версию и API
+          в единую экосистему. Чат, клиенты, интеграции и синхронизация —
+          всё работает бесшовно.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="#platforms" class="btn btn-primary">
+            Смотреть платформы →
+          </a>
+          <a href="#chat" class="btn btn-secondary">
+            Попробовать чат
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-num">5+</span>
+            <span class="stat-label">платформ</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">1000+</span>
+            <span class="stat-label">строк кода</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">24/7</span>
+            <span class="stat-label">синхронизация</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">API</span>
+            <span class="stat-label">открытый доступ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Платформы -->
+  <section id="platforms">
+    <div class="container">
+      <h2 class="section-title">Все платформы</h2>
+      <p class="section-sub">
+        Клиенты для каждой системы — устанавливайте и пользуйтесь.
+      </p>
+
+      <div class="platforms-grid">
+        <div class="platform-card">
+          <div class="platform-icon">🪟</div>
+          <h3>Windows</h3>
+          <p>Нативное приложение для Windows 10/11. Быстрый старт, системные уведомления, автозапуск.</p>
+        </div>
+
+        <div class="platform-card">
+          <div class="platform-icon">🤖</div>
+          <h3>Android</h3>
+          <p>APK-сборка для Android. Поддержка пущ-уведомлений, офлайн-режима и фоновой синхронизации.</p>
+        </div>
+
+        <div class="platform-card">
+          <div class="platform-icon">🍎</div>
+          <h3>macOS</h3>
+          <p>Приложение для Mac. Оптимизировано под чипы Apple Silicon и Intel, тёмная тема из коробки.</p>
+        </div>
+
+        <div class="platform-card">
+          <div class="platform-icon">🌐</div>
+          <h3>Веб-версия</h3>
+          <p>Работает в браузере на WordPress. Не требует установки — открыл и пользуешься.</p>
+        </div>
+
+        <div class="platform-card">
+          <div class="platform-icon">🔌</div>
+          <h3>API</h3>
+          <p>Открытый REST API для интеграций. Документация, ключи доступа, вебхуки.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Возможности -->
+  <section id="features">
+    <div class="container">
+      <h2 class="section-title">Что внутри</h2>
+      <p class="section-sub">
+        Всё, что нужно для работы и общения — в одном месте.
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">💬</div>
+          <h3>Чат в реальном времени</h3>
+          <p>Мгновенные сообщения, история переписки, статусы онлайн и уведомления на всех устройствах.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3>Синхронизация</h3>
+          <p>Сообщения и настройки синхронизируются между Windows, Android, macOS и веб-версией.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔐</div>
+          <h3>Безопасность</h3>
+          <p>Шифрование соединений, токены доступа, пароли приложений и разграничение прав.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🧩</div>
+          <h3>Интеграции</h3>
+          <p>Подключение внешних сервисов через API, вебхуки и собственные модули.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Скорость</h3>
+          <p>Лёгкий интерфейс без тяжёлых зависимостей. Быстрый запуск и отзывчивость на слабых устройствах.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <h3>Тёмная тема</h3>
+          <p>Современный дизайн с фиолетовыми градиентами, плавными анимациями и адаптивностью.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Демо чата -->
+  <section id="chat">
+    <div class="container">
+      <h2 class="section-title">Демо чата</h2>
+      <p class="section-sub">
+        Так выглядит общение в Sprinter — попробуйте отправить сообщение.
+      </p>
+
+      <div class="chat-demo" id="chatDemo">
+        <div class="chat-header">
+          <div class="chat-avatar">S</div>
+          <div>
+            <div class="chat-name">Sprinter Bot</div>
+            <div class="chat-status">онлайн</div>
+          </div>
+        </div>
+
+        <div class="chat-body" id="chatBody">
+          <div class="msg in">Привет! Это демо чата Sprinter 👋</div>
+          <div class="msg in">Напишите что-нибудь — я отвечу.</div>
+        </div>
+
+        <div class="chat-input">
+          <input type="text" id="chatInput" placeholder="Введите сообщение..." />
+          <button id="chatSend">Отправить</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section id="api">
+    <div class="container">
+      <h2 class="section-title">API для разработчиков</h2>
+      <p class="section-sub">
+        Подключайте Sprinter к своим сервисам и автоматизируйте процессы.
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🔑</div>
+          <h3>Ключи доступа</h3>
+          <p>Генерация токенов, пароли приложений и отзыв доступа в один клик.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📡</div>
+          <h3>REST API</h3>
+          <p>Понятные эндпоинты для сообщений, пользователей и статусов.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🪝</div>
+          <h3>Вебхуки</h3>
+          <p>Уведомления о событиях на ваш сервер — новые сообщения, входы, изменения.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="container">
+      <div class="cta-section">
+        <h2>Готовы попробовать Sprinter?</h2>
+        <p>
+          Скачайте клиент для своей платформы или начните с веб-версии.
+          Всё уже работает.
+        </p>
+        <a href="#platforms" class="btn btn-primary">Выбрать платформу →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Футер -->
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="#platforms">Платформы</a>
+        <a href="#features">Возможности</a>
+        <a href="#chat">Чат</a>
+        <a href="#api">API</a>
+      </div>
+      <p>© 2026 Sprinter. Все права защищены.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================
+       ХЕДЕР: изменение при скролле
+       ============================================================ */
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    }, { passive: true });
+
+    /* ============================================================
+       МОБИЛЬНОЕ МЕНЮ
+       ============================================================ */
+    const burger = document.getElementById('burger');
+    const navLinks = document.getElementById('navLinks');
+
+    burger.addEventListener('click', () => {
+      burger.classList.toggle('active');
+      navLinks.classList.toggle('open');
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        burger.classList.remove('active');
+        navLinks.classList.remove('open');
+      });
+    });
+
+    /* ============================================================
+       ПОЯВЛЕНИЕ КАРТОЧЕК ПРИ СКРОЛЛЕ (IntersectionObserver)
+       ============================================================ */
+    const observerOptions = {
+      threshold: 0.15,
+      rootMargin: '0px 0px -40px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, index * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.platform-card, .feature-card, .chat-demo').forEach(el => {
+      observer.observe(el);
+    });
+
+    /* ============================================================
+       ДЕМО ЧАТА
+       ============================================================ */
+    const chatBody = document.getElementById('chatBody');
+    const chatInput = document.getElementById('chatInput');
+    const chatSend = document.getElementById('chatSend');
+
+    const botReplies = [
+      'Отличное сообщение! 🚀',
+      'Понял тебя, работаем дальше.',
+      'Sprinter синхронизирует это на всех устройствах.',
+      'API уже обработал запрос ✅',
+      'Круто! Что ещё хочешь попробовать?',
+      'Сообщение доставлено во все клиенты.',
+      'Чат работает в реальном времени ⚡',
+      'Спасибо, что тестируешь демо!'
+    ];
+
+    function addMessage(text, type) {
+      const msg = document.createElement('div');
+      msg.className = `msg ${type}`;
+      msg.textContent = text;
+      chatBody.appendChild(msg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      addMessage(text, 'out');
+      chatInput.value = '';
+
+      setTimeout(() => {
+        const reply = botReplies[Math.floor(Math.random() * botReplies.length)];
+        addMessage(reply, 'in');
+      }, 600 + Math.random() * 600);
+    }
+
+    chatSend.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    /* ============================================================
+       ПЛАВНЫЙ СКРОЛЛ ДЛЯ ЯКОРНЫХ ССЫЛОК (fallback)
+       ============================================================ */
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+        const target = document.querySelector(targetId);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    /* ============================================================
+       СЧЁТЧИКИ СТАТИСТИКИ (анимация чисел)
+       ============================================================ */
+    const statNumbers = document.querySelectorAll('.stat-num');
+
+    const statObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const text = el.textContent;
+
+          if (text.includes('+')) {
+            const num = parseInt(text);
+            if (!isNaN(num)) {
+              let current = 0;
+              const step = Math.max(1, Math.floor(num / 40));
+              const timer = setInterval(() => {
+                current += step;
+                if (current >= num) {
+                  current = num;
+                  clearInterval(timer);
+                }
+                el.textContent = current + '+';
+              }, 30);
+            }
+          }
+
+          statObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    statNumbers.forEach(el => statObserver.observe(el));
+  </script>
+</body>
+</html>
